@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Obrigado Miscigenação</title>
+<link href="https://fonts.googleapis.com/css2?family=Boogaloo&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0F0F1A;
+    --card: #1A1A2E;
+    --text: #F0F0FF;
+    --sub: #9090B0;
+    --accent1: #60A5FA;
+    --accent2: #FBBF24;
+    --accent3: #F87171;
+    --accent4: #34D399;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .blob-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.15; animation: floatBlob 14s ease-in-out infinite; }
+  .blob1 { width: 420px; height: 420px; background: #3B82F6; top: -120px; left: -100px; animation-delay: 0s; }
+  .blob2 { width: 360px; height: 360px; background: #F59E0B; top: 40%; right: -80px; animation-delay: -4s; }
+  .blob3 { width: 300px; height: 300px; background: #EF4444; bottom: -80px; left: 30%; animation-delay: -8s; }
+  .blob4 { width: 260px; height: 260px; background: #10B981; top: 20%; left: 45%; animation-delay: -11s; }
+  @keyframes floatBlob {
+    0%,100% { transform: translate(0,0) scale(1); }
+    33% { transform: translate(30px,-40px) scale(1.05); }
+    66% { transform: translate(-20px,20px) scale(0.95); }
+  }
+  .container { position: relative; z-index: 1; max-width: 700px; margin: 0 auto; padding: 2rem 1.2rem 4rem; }
+
+  /* HEADER */
+  .header { text-align: center; padding: 2.5rem 0 2rem; animation: slideDown .7s ease both; }
+  .header .eyebrow { font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; color: var(--sub); margin-bottom: .6rem; }
+  .header h1 {
+    font-family: 'Boogaloo', cursive;
+    font-size: clamp(2.4rem, 7vw, 3.8rem);
+    line-height: 1.05;
+    background: linear-gradient(135deg, #60A5FA, #FBBF24, #F87171, #34D399);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .header p { margin-top: .8rem; color: var(--sub); font-size: 1rem; font-weight: 600; }
+
+  /* PROGRESS */
+  .progress-wrap { margin: 1.5rem 0 2rem; animation: fadeIn .5s ease both .3s; }
+  .progress-label { display: flex; justify-content: space-between; font-size: .8rem; font-weight: 700; color: var(--sub); margin-bottom: .5rem; }
+  .progress-bar { height: 8px; background: rgba(255,255,255,.08); border-radius: 99px; overflow: hidden; }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #60A5FA, #FBBF24, #F87171, #34D399);
+    border-radius: 99px;
+    transition: width .5s cubic-bezier(.4,0,.2,1);
+    width: 0%;
+  }
+
+  /* QUESTION CARD */
+  .question-card {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 20px;
+    padding: 2rem 1.8rem;
+    animation: popIn .4s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  .q-number { font-size: .75rem; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; color: var(--sub); margin-bottom: .8rem; }
+  .q-text { font-size: 1.2rem; font-weight: 800; line-height: 1.4; margin-bottom: 1.6rem; }
+  .options { display: flex; flex-direction: column; gap: .75rem; }
+  .option-btn {
+    background: rgba(255,255,255,.04);
+    border: 2px solid rgba(255,255,255,.1);
+    border-radius: 14px;
+    padding: .95rem 1.2rem;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: .95rem; font-weight: 700;
+    cursor: pointer; text-align: left;
+    transition: all .2s ease;
+  }
+  .option-btn:hover { background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.25); transform: translateX(4px); }
+  .option-btn.selected { background: rgba(96,165,250,.15); border-color: #60A5FA; transform: translateX(6px); }
+  .next-wrap { margin-top: 1.6rem; text-align: right; }
+  .next-btn {
+    background: linear-gradient(135deg, #60A5FA, #818CF8);
+    border: none; border-radius: 12px;
+    padding: .75rem 1.8rem;
+    color: #fff; font-family: 'Nunito', sans-serif;
+    font-size: 1rem; font-weight: 800;
+    cursor: pointer; transition: all .2s ease;
+    opacity: 0; pointer-events: none;
+  }
+  .next-btn.visible { opacity: 1; pointer-events: all; }
+  .next-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(96,165,250,.35); }
+
+  /* RESULT */
+  .result-card {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 24px;
+    padding: 3rem 2rem;
+    text-align: center;
+    animation: popIn .5s cubic-bezier(.34,1.56,.64,1) both;
+    display: none;
+  }
+  .result-card.show { display: block; }
+  .result-emoji {
+    font-size: 5rem; margin-bottom: 1rem;
+    animation: spinIn .6s cubic-bezier(.34,1.56,.64,1) both .1s;
+    display: block;
+  }
+  @keyframes spinIn { from { transform: scale(0) rotate(-180deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+  .result-card h2 { font-family: 'Boogaloo', cursive; font-size: 3rem; margin-bottom: .4rem; }
+  .result-label { font-size: .85rem; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; color: var(--sub); margin-bottom: 2rem; }
+  .confetti-row { font-size: 1.8rem; margin-bottom: 1.5rem; letter-spacing: .3em; }
+  .retry-btn {
+    background: rgba(255,255,255,.08);
+    border: 2px solid rgba(255,255,255,.15);
+    border-radius: 12px;
+    padding: .7rem 1.6rem;
+    color: var(--text); font-family: 'Nunito', sans-serif;
+    font-size: .95rem; font-weight: 800;
+    cursor: pointer; transition: all .2s ease; margin-top: 1rem;
+  }
+  .retry-btn:hover { background: rgba(255,255,255,.13); transform: translateY(-2px); }
+
+  @keyframes slideDown { from { transform: translateY(-30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes popIn { from { transform: scale(.88); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .leaving { animation: slideLeft .28s ease forwards; }
+  @keyframes slideLeft { to { transform: translateX(-40px); opacity: 0; } }
+  .entering { animation: slideRight .28s ease forwards; }
+  @keyframes slideRight { from { transform: translateX(40px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+</style>
+</head>
+<body>
+<div class="blob-bg">
+  <div class="blob blob1"></div><div class="blob blob2"></div>
+  <div class="blob blob3"></div><div class="blob blob4"></div>
+</div>
+<div class="container">
+  <div class="header">
+    <div class="eyebrow">✨ Quiz do Grupo</div>
+    <h1>Obrigado<br>Miscigenação</h1>
+    <p>20 perguntas para descobrir quem você é no grupo</p>
+  </div>
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-label">
+      <span id="progressText">Pergunta 1 de 20</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+  <div id="quizArea">
+    <div class="question-card" id="questionCard">
+      <div class="q-number" id="qNumber"></div>
+      <div class="q-text" id="qText"></div>
+      <div class="options" id="optionsArea"></div>
+      <div class="next-wrap">
+        <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Próxima →</button>
+      </div>
+    </div>
+  </div>
+  <div class="result-card" id="resultCard">
+    <span class="result-emoji" id="resultEmoji"></span>
+    <h2 id="resultName"></h2>
+    <div class="result-label">Você é esse aí do grupo 👆</div>
+    <div class="confetti-row">🎉🎊🎉</div>
+    <button class="retry-btn" onclick="resetQuiz()">🔄 Tentar de novo</button>
+  </div>
+</div>
+
+<script>
+const MEMBERS = [
+  "mauricio","pablo","kildery","breno","marcelo","rennan","augusto",
+  "julia","will","erick","hessel","guilherme","rangel","gabriel",
+  "lucas","vini","camila","mariana","ribeiro","caio","nathan","ph"
+];
+
+const DISPLAY = {
+  mauricio: "Maurício", pablo: "Pablo", kildery: "Kildery", breno: "Breno",
+  marcelo: "Marcelo", rennan: "Rennan", augusto: "Augusto", julia: "Julia",
+  will: "Will", erick: "Erick", hessel: "Hessel", guilherme: "Guilherme",
+  rangel: "Rangel", gabriel: "Gabriel", lucas: "Lucas", vini: "Vini",
+  camila: "Camila", mariana: "Mari Ana", ribeiro: "Ribeiro", caio: "Caio",
+  nathan: "Nathan", ph: "Ph Tricolor"
+};
+
+const EMOJI = {
+  mauricio:"😎", pablo:"🤯", kildery:"😤", breno:"💪", marcelo:"🤔",
+  rennan:"👻", augusto:"😴", julia:"🌙", will:"⌚", erick:"🎮",
+  hessel:"👀", guilherme:"🕺", rangel:"🌍", gabriel:"😌", lucas:"🍕",
+  vini:"😎", camila:"📱", mariana:"💅", ribeiro:"🚀", caio:"🥷",
+  nathan:"🧠", ph:"⚽"
+};
+
+const QUESTIONS = [
+  {
+    text: "Quando marca de sair você chega que horas?",
+    options: [
+      { text: "Antes de todo mundo, esperando.", points: {mauricio:1,pablo:1,ribeiro:1,lucas:1,marcelo:1,breno:1,vini:1} },
+      { text: "No horário combinado, nem mais nem menos.", points: {nathan:1,julia:1,rangel:1,erick:1,hessel:1,will:1,augusto:1,camila:1} },
+      { text: "30 minutos atrasado sem avisar.", points: {kildery:1,mariana:1,gabriel:1,guilherme:1,caio:1,ph:1} },
+      { text: "Falo que vou e chego quando dá.", points: {rennan:1} }
+    ]
+  },
+  {
+    text: "Qual é o seu time?",
+    options: [
+      { text: "Time do coração mesmo que sofra.", points: {mauricio:1,pablo:1,erick:1,rangel:1,will:1,marcelo:1,guilherme:1,vini:1,augusto:1,julia:1,rennan:1,ph:1} },
+      { text: "Não ligo muito pra futebol.", points: {breno:1,hessel:1,gabriel:1,lucas:1,nathan:1,camila:1,mariana:1} },
+      { text: "Sou Misto com orgulho.", points: {caio:1,kildery:1,ribeiro:1} }
+    ]
+  },
+  {
+    text: "Como você age quando o seu time perde?",
+    options: [
+      { text: "Fico quieto e sumo do grupo.", points: {mauricio:1,julia:1} },
+      { text: "Já falo que vai perder antes de começar.", points: {caio:1,erick:1,kildery:1,pablo:1,marcelo:1,guilherme:1,augusto:1,rennan:1} },
+      { text: "Choro, xingo, e depois finjo que tava zuando.", points: {ph:1,rangel:1,will:1} },
+      { text: "Rio junto e fico zuando junto.", points: {breno:1,hessel:1,gabriel:1,lucas:1,nathan:1,vini:1,camila:1,mariana:1,ribeiro:1} }
+    ]
+  },
+  {
+    text: "Qual anime você assistiria?",
+    options: [
+      { text: "Naruto, clássico dos clássicos.", points: {caio:1,rangel:1,nathan:1,rennan:1} },
+      { text: "One Piece, rei dos animes.", points: {ph:1,mauricio:1,erick:1,pablo:1,kildery:1,will:1,gabriel:1} },
+      { text: "Só assisto anime diferentão.", points: {breno:1,marcelo:1,lucas:1,julia:1,ribeiro:1} },
+      { text: "Anime? Prefiro série.", points: {hessel:1,guilherme:1,vini:1,augusto:1,camila:1,mariana:1} }
+    ]
+  },
+  {
+    text: "Qual é o seu papel no grupo?",
+    options: [
+      { text: "O que tá lá o tempo todo.", points: {mauricio:1,kildery:1,pablo:1,erick:1,marcelo:1,will:1,guilherme:1,rangel:1,camila:1} },
+      { text: "O que aparece só na hora da diversão.", points: {ph:1,lucas:1,augusto:1,julia:1,rennan:1,ribeiro:1} },
+      { text: "O que reclama o tempo todo.", points: {breno:1} },
+      { text: "O que some e ninguém nota até precisar.", points: {caio:1,hessel:1,gabriel:1,nathan:1,vini:1,mariana:1} }
+    ]
+  },
+  {
+    text: "Como você se comporta numa festa?",
+    options: [
+      { text: "Dando em cima dos outros.", points: {guilherme:1,rangel:1,mariana:1,ph:1} },
+      { text: "No cantinho com o copo na mão.", points: {mauricio:1,kildery:1,julia:1,gabriel:1,lucas:1,vini:1,ribeiro:1} },
+      { text: "Só de olho.", points: {pablo:1,breno:1,marcelo:1,rennan:1,augusto:1,camila:1,nathan:1} },
+      { text: "Não saio de casa.", points: {will:1,erick:1,hessel:1,caio:1} }
+    ]
+  },
+  {
+    text: "O grupo decide sair. Você…",
+    options: [
+      { text: "Já planejou o que fazer.", points: {mauricio:1} },
+      { text: "Embarca em qualquer ideia.", points: {pablo:1,rennan:1,augusto:1,guilherme:1,gabriel:1,mariana:1,ribeiro:1} },
+      { text: "Vota e reclama depois.", points: {kildery:1,breno:1,marcelo:1,camila:1,caio:1,ph:1} },
+      { text: "Não vai.", points: {julia:1,will:1,erick:1,hessel:1,rangel:1,lucas:1,vini:1,nathan:1} }
+    ]
+  },
+  {
+    text: "Qual é a sua relação com academia?",
+    options: [
+      { text: "Vivo lá, é meu segundo lar.", points: {kildery:1,breno:1,nathan:1} },
+      { text: "Vou quando lembro, que é raramente.", points: {mauricio:1} },
+      { text: "Tô em período de 'vou começar semana que vem'.", points: {augusto:1,julia:1,will:1,erick:1,hessel:1,guilherme:1,gabriel:1,lucas:1,vini:1,camila:1,mariana:1,ribeiro:1,caio:1,ph:1} },
+      { text: "Faço luta que é muito melhor.", points: {pablo:1,marcelo:1,rennan:1,rangel:1} }
+    ]
+  },
+  {
+    text: "O que você faz num domingo?",
+    options: [
+      { text: "Assisto jogo o dia todo.", points: {will:1,erick:1,guilherme:1,nathan:1} },
+      { text: "Vou sair.", points: {breno:1,augusto:1,rangel:1,mariana:1,ribeiro:1,ph:1} },
+      { text: "Jogo o dia todo.", points: {mauricio:1,kildery:1,marcelo:1,rennan:1,julia:1,lucas:1} },
+      { text: "Durmo até não aguentar mais dormir.", points: {pablo:1,hessel:1,gabriel:1,vini:1,camila:1,caio:1} }
+    ]
+  },
+  {
+    text: "Como você age numa discussão no grupo?",
+    options: [
+      { text: "Mando o áudio de 3 minutos explicando tudo.", points: {will:1,augusto:1,camila:1} },
+      { text: "Fico lendo e não me envolvo.", points: {rennan:1,julia:1,erick:1,hessel:1,rangel:1,gabriel:1,vini:1,mariana:1,nathan:1} },
+      { text: "Jogo lenha na fogueira e saio fora.", points: {breno:1,guilherme:1,ribeiro:1,caio:1,ph:1} },
+      { text: "Mando meme e fico zuando.", points: {mauricio:1,pablo:1,kildery:1,marcelo:1,lucas:1} }
+    ]
+  },
+  {
+    text: "Qual série você maratonaria agora?",
+    options: [
+      { text: "Breaking Bad ou Game of Thrones, coisa boa.", points: {kildery:1,breno:1,rennan:1,will:1,erick:1,rangel:1,lucas:1} },
+      { text: "Série de comédia, não quero pensar.", points: {mauricio:1,augusto:1} },
+      { text: "Série de policial.", points: {pablo:1,vini:1,mariana:1,caio:1,nathan:1} },
+      { text: "Não consigo terminar nenhuma.", points: {marcelo:1,julia:1,hessel:1,guilherme:1,gabriel:1,camila:1,ribeiro:1,ph:1} }
+    ]
+  },
+  {
+    text: "Como você reage quando perde no videogame?",
+    options: [
+      { text: "Dou rage no meu time.", points: {breno:1,marcelo:1} },
+      { text: "Culpo o controle, a internet, tudo menos eu.", points: {mauricio:1,rennan:1,will:1,guilherme:1,camila:1,mariana:1} },
+      { text: "Rio e aceito de boa.", points: {pablo:1,kildery:1,julia:1,erick:1,rangel:1,gabriel:1,lucas:1,vini:1,ribeiro:1,caio:1} },
+      { text: "Largo o controle e finjo que não queria jogar.", points: {augusto:1,hessel:1,nathan:1,ph:1} }
+    ]
+  },
+  {
+    text: "Qual é o seu estilo de pedido no iFood?",
+    options: [
+      { text: "Lancha ou pizza.", points: {mauricio:1,kildery:1,erick:1,guilherme:1,gabriel:1,lucas:1,vini:1,nathan:1,ph:1} },
+      { text: "Acaizin.", points: {pablo:1} },
+      { text: "O mais barato que tiver.", points: {breno:1,augusto:1,will:1,camila:1} },
+      { text: "Fico 40 minutos escolhendo e peço o de sempre.", points: {marcelo:1,rennan:1,julia:1,hessel:1,rangel:1,mariana:1,ribeiro:1,caio:1} }
+    ]
+  },
+  {
+    text: "Como você se comporta na praia ou piscina?",
+    options: [
+      { text: "Na água o tempo todo.", points: {mauricio:1,rennan:1,rangel:1,camila:1,nathan:1} },
+      { text: "Deitado na sombra com o celular.", points: {augusto:1,julia:1,will:1,erick:1,hessel:1,gabriel:1,lucas:1,vini:1,ribeiro:1,caio:1} },
+      { text: "Fico namorando o tempo todo.", points: {breno:1,mariana:1,ph:1} },
+      { text: "Olhando todo mundo.", points: {pablo:1,kildery:1,marcelo:1,guilherme:1} }
+    ]
+  },
+  {
+    text: "O que você faz quando não concorda com alguém?",
+    options: [
+      { text: "Falo na hora, direto e sem rodeios.", points: {mauricio:1,pablo:1,kildery:1,breno:1,lucas:1} },
+      { text: "Guardo mágoa e jogo na cara depois.", points: {will:1,vini:1,ph:1} },
+      { text: "Falo pra todo mundo menos pra pessoa.", points: {augusto:1,julia:1,hessel:1,guilherme:1,camila:1,mariana:1} },
+      { text: "Finjo concordar e faço o que quero.", points: {rennan:1,erick:1,rangel:1,gabriel:1,ribeiro:1,caio:1,nathan:1} }
+    ]
+  },
+  {
+    text: "Qual é a sua relação com dinheiro?",
+    options: [
+      { text: "Tudo em bet.", points: {pablo:1,kildery:1,marcelo:1,will:1,erick:1} },
+      { text: "Gasto hoje e me preocupo amanhã.", points: {julia:1,hessel:1,guilherme:1,rangel:1,lucas:1,vini:1,ribeiro:1,caio:1,ph:1} },
+      { text: "Sou pão duro assumido.", points: {mauricio:1,breno:1,nathan:1} },
+      { text: "Meu dinheiro some e eu não sei como.", points: {rennan:1,augusto:1,gabriel:1,camila:1,mariana:1} }
+    ]
+  },
+  {
+    text: "Como você usa o grupo do WhatsApp?",
+    options: [
+      { text: "Só leio, raramente mando algo.", points: {hessel:1,caio:1} },
+      { text: "Mando mensagem a qualquer hora do dia.", points: {mauricio:1,breno:1,marcelo:1,augusto:1,julia:1,will:1,erick:1,guilherme:1,rangel:1,lucas:1,camila:1,ribeiro:1} },
+      { text: "Respondo tudo mesmo tendo 1000 mensagens.", points: {rennan:1,kildery:1,pablo:1} },
+      { text: "Sumo por semanas e apareço como se nada fosse.", points: {gabriel:1,mariana:1,vini:1,nathan:1,ph:1} }
+    ]
+  },
+  {
+    text: "Qual posição você jogaria num racha?",
+    options: [
+      { text: "Goleiro, sou ruim.", points: {marcelo:1,rennan:1,augusto:1,julia:1,will:1,hessel:1,gabriel:1,lucas:1,camila:1,mariana:1} },
+      { text: "Zagueiro, passa nada.", points: {mauricio:1,kildery:1,breno:1,rangel:1} },
+      { text: "Meia, sou o De Bruyne.", points: {pablo:1,vini:1,nathan:1} },
+      { text: "Atacante, só quero fazer gol.", points: {erick:1,guilherme:1,ribeiro:1,caio:1,ph:1} }
+    ]
+  },
+  {
+    text: "Como você se prepara pra uma foto em grupo?",
+    options: [
+      { text: "Já tô posicionado antes de todo mundo.", points: {kildery:1,marcelo:1,rennan:1,julia:1,hessel:1,guilherme:1,mariana:1,ph:1} },
+      { text: "Faço graça e estraga a foto.", points: {mauricio:1,rangel:1} },
+      { text: "Fico de lado pra aparecer menos.", points: {pablo:1,breno:1,will:1,erick:1,lucas:1,gabriel:1,vini:1,ribeiro:1,caio:1,nathan:1} },
+      { text: "Tô sempre de olho fechado ou cortado.", points: {augusto:1,camila:1} }
+    ]
+  },
+  {
+    text: "Qual seu Pokémon inicial favorito?",
+    options: [
+      { text: "Charmander 🔥", points: {mauricio:1,pablo:1,will:1,erick:1,guilherme:1,gabriel:1,mariana:1,nathan:1} },
+      { text: "Squirtle 💧", points: {julia:1,kildery:1,marcelo:1,rennan:1,hessel:1,lucas:1,vini:1,caio:1} },
+      { text: "Bulbasaur 🌿", points: {breno:1,augusto:1,rangel:1,camila:1,ribeiro:1,ph:1} },
+      { text: "Nenhum pq sou chato.", points: {} }
+    ]
+  }
+];
+
+let current = 0;
+let scores = {};
+MEMBERS.forEach(m => scores[m] = 0);
+let selected = null;
+
+function renderQuestion() {
+  const q = QUESTIONS[current];
+  document.getElementById('qNumber').textContent = `PERGUNTA ${String(current+1).padStart(2,'0')}`;
+  document.getElementById('qText').textContent = q.text;
+  const area = document.getElementById('optionsArea');
+  area.innerHTML = '';
+  q.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt.text;
+    btn.onclick = () => selectOption(btn, opt.points);
+    area.appendChild(btn);
+  });
+  document.getElementById('nextBtn').classList.remove('visible');
+  selected = null;
+  const pct = Math.round((current / QUESTIONS.length) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `Pergunta ${current+1} de ${QUESTIONS.length}`;
+  document.getElementById('progressPct').textContent = pct + '%';
+}
+
+function selectOption(btn, points) {
+  document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selected = points;
+  document.getElementById('nextBtn').classList.add('visible');
+}
+
+function nextQuestion() {
+  if (!selected) return;
+  Object.entries(selected).forEach(([k,v]) => { scores[k] = (scores[k]||0) + v; });
+  if (current < QUESTIONS.length - 1) {
+    const card = document.getElementById('questionCard');
+    card.classList.add('leaving');
+    setTimeout(() => {
+      current++;
+      card.classList.remove('leaving');
+      renderQuestion();
+      card.classList.add('entering');
+      setTimeout(() => card.classList.remove('entering'), 300);
+    }, 280);
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('progressPct').textContent = '100%';
+
+  const sorted = Object.entries(scores).sort((a,b) => b[1]-a[1]);
+  const topScore = sorted[0][1];
+  const tied = sorted.filter(([,v]) => v === topScore).map(([k]) => k);
+
+  let winner;
+  if (tied.length === 1) {
+    winner = tied[0];
+  } else {
+    // Desempate: quem apareceu primeiro como opção nas perguntas na ordem do quiz
+    winner = tied[0];
+    outer: for (let q of QUESTIONS) {
+      for (let opt of q.options) {
+        for (let candidate of tied) {
+          if (opt.points[candidate]) {
+            winner = candidate;
+            break outer;
+          }
+        }
+      }
+    }
+  }
+
+  document.getElementById('quizArea').style.display = 'none';
+  const rc = document.getElementById('resultCard');
+  rc.classList.add('show');
+  document.getElementById('resultEmoji').textContent = EMOJI[winner];
+  document.getElementById('resultName').textContent = DISPLAY[winner];
+}
+
+function resetQuiz() {
+  MEMBERS.forEach(m => scores[m] = 0);
+  current = 0; selected = null;
+  document.getElementById('resultCard').classList.remove('show');
+  document.getElementById('quizArea').style.display = 'block';
+  renderQuestion();
+}
+
+renderQuestion();
+</script>
+</body>
+</html>
